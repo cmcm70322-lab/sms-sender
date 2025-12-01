@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>상담신청서 자동생성 - 노동법률 다현</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        .usage-notice {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .usage-notice h3 {
+            margin: 0 0 15px 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .usage-notice ol {
+            margin: 15px 0 15px 25px;
+            padding: 0;
+        }
+        
+        .usage-notice li {
+            margin: 8px 0;
+            line-height: 1.8;
+            font-size: 16px;
+            color: #fff;
+        }
+        
+        .usage-notice code {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+        }
+        
+        .usage-notice .warning {
+            background: rgba(255, 255, 255, 0.95);
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 700;
+            border: 3px solid #4caf50;
+            font-size: 16px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .logo {
+            display: none;
+        }
+        
+        .header-text h1 {
+            font-size: 24px;
+            color: #1a1a2e;
+        }
+        
+        .header-text p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .toggle-container {
+            display: flex;
+            gap: 8px;
+            background: #f0f0f5;
+            padding: 6px;
+            border-radius: 12px;
+        }
+        
+        .toggle-btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .toggle-btn:not(.active) {
+            background: transparent;
+            color: #666;
+        }
+        
+        .toggle-btn:not(.active):hover {
+            background: #e0e0e8;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        
+        @media (max-width: 600px) {
+            .form-grid, .form-grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e8;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group select {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e8;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group select:disabled {
+            background: #f5f5f5;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .phone-input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 2px solid #e0e0e8;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        
+        .phone-input-wrapper:focus-within {
+            border-color: #667eea;
+        }
+        
+        .phone-prefix {
+            padding: 12px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+        
+        .phone-input-wrapper input {
+            border: none !important;
+            border-radius: 0 !important;
+            flex: 1;
+            padding: 12px 16px;
+            font-size: 15px;
+        }
+        
+        .phone-input-wrapper input:focus {
+            outline: none;
+        }
+        
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            border: 2px solid #e0e0e8;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .checkbox-item:hover {
+            border-color: #667eea;
+            background: #f8f8ff;
+        }
+        
+        .checkbox-item.checked {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #667eea;
+        }
+        
+        .checkbox-item span {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .consent-box {
+            background: #f8f8ff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .consent-box h4 {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .consent-box p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 24px;
+        }
+        
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .radio-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+        
+        .cost-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .cost-info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 16px;
+            flex: 1;
+        }
+        
+        .cost-info h4 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .cost-info p {
+            color: #764ba2;
+            font-size: 14px;
+        }
+        
+        .free-option-red {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 20px;
+            border: 3px solid #ef4444;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .free-option-red:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .free-option-red.selected {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.15) 100%);
+            border-color: #dc2626;
+        }
+        
+        .free-option-red input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: #ef4444;
+        }
+        
+        .free-option-red span {
+            font-size: 15px;
+            font-weight: 600;
+            color: #dc2626;
+        }
+        
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        
+        .payment-option:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .payment-option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .payment-option input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #667eea;
+        }
+        
+        .payment-option span {
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+        }
+        
+        .time-input-section {
+            margin-bottom: 20px;
+        }
+        
+        .calculated-time {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 2px solid #0ea5e9;
+            border-radius: 12px;
+            padding: 16px 20px;
+            text-align: center;
+        }
+        
+        .calculated-time .label {
+            font-size: 14px;
+            color: #0369a1;
+            margin-bottom: 4px;
+        }
+        
+        .calculated-time .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0284c7;
+        }
+        
+        .calculated-time .sub {
+            font-size: 13px;
+            color: #0369a1;
+            margin-top: 4px;
+        }
+        
+        .total-cost {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+        
+        .total-cost.free {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+        
+        .total-cost span {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .total-cost .amount {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .btn-container {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 18px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-half {
+            flex: 0.5;
+            min-width: auto;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-print {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+        }
+        
+        .btn-sms {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-aligo {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            width: 100%;
+        }
+        
+        .btn-aligo-complete {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+            width: 100%;
+        }
+        
+        .preview-box {
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'D2Coding', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        
+        .footer p {
+            margin: 4px 0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .disabled-section {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        
+        /* 알리고 설정 스타일 */
+        .aligo-setting {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(5, 150, 105, 0.4);
+        }
+        
+        .aligo-setting h3 {
+            margin: 0 0 15px 0;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .aligo-setting .setting-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        
+        .aligo-setting .setting-item {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .aligo-setting label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 6px;
+            opacity: 0.9;
+        }
+        
+        .aligo-setting input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.95);
+            color: #333;
+        }
+        
+        .aligo-setting input:focus {
+            outline: none;
+            border-color: #fff;
+        }
+        
+        .aligo-setting .save-btn {
+            background: #fff;
+            color: #059669;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .aligo-setting .save-btn:hover {
+            background: #f0fdf4;
+        }
+        
+        .aligo-setting .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .aligo-setting .status.connected {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+        
+        .aligo-setting .status.disconnected {
+            background: rgba(239,68,68,0.3);
+            color: #fef2f2;
+        }
+        
+        .aligo-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: auto;
+        }
+        
+        .aligo-form {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .aligo-form.show {
+            display: block;
+        }
+        
+        /* 인쇄용 문서 스타일 */
+        .print-document {
+            display: none;
+            font-family: '맑은 고딕', 'Malgun Gothic', sans-serif;
+            font-size: 12pt;
+            line-height: 1.6;
+            color: #000;
+            background: white;
+        }
+        
+        .print-document .print-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .print-document .print-title {
+            font-size: 20pt;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .print-document .print-section {
+            margin-bottom: 15px;
+        }
+        
+        .print-document .print-section-title {
+            font-size: 13pt;
+            font-weight: bold;
+            margin-bottom: 8px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 4px;
+        }
+        
+        .print-document .print-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+        
+        .print-document .print-label {
+            width: 90px;
+            font-weight: 600;
+            font-size: 12pt;
+        }
+        
+        .print-document .print-value {
+            flex: 1;
+            border-bottom: 1px solid #999;
+            min-width: 160px;
+            font-size: 12pt;
+        }
+        
+        .print-document .print-checkbox {
+            margin-bottom: 5px;
+            font-size: 12pt;
+        }
+        
+        .print-document .print-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        .print-document .print-table th,
+        .print-document .print-table td {
+            border: 1px solid #333;
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 11pt;
+        }
+        
+        .print-document .print-table th {
+            background: #f0f0f0;
+            font-weight: bold;
+        }
+        
+        .print-document .print-signature {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 13pt;
+        }
+        
+        .print-document .print-footer {
+            margin-top: 20px;
+            text-align: center;
+            border-top: 2px solid #333;
+            padding-top: 12px;
+            font-size: 11pt;
+        }
+        
+        .print-document .consent-detail {
+            font-size: 11pt;
+            color: #333;
+            margin-bottom: 4px;
+            padding-left: 12px;
+        }
+        
+        .print-document .consent-check {
+            margin-top: 6px;
+            margin-left: 12px;
+            font-size: 12pt;
+        }
+        
+        /* SMS 발송 상태 표시 */
+        .sms-status {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px 50px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            z-index: 1000;
+            text-align: center;
+            display: none;
+        }
+        
+        .sms-status.show {
+            display: block;
+        }
+        
+        .sms-status .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e0e0e0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .sms-status .success-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .sms-status .error-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .sms-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .sms-overlay.show {
+            display: block;
+        }
+        
+        /* 인쇄 시 스타일 */
+        @media print {
+            * {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: hidden !important;
+            }
+            
+            body * {
+                visibility: hidden;
+            }
+            
+            .print-document,
+            .print-document * {
+                visibility: visible;
+            }
+            
+            .print-document {
+                display: block !important;
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 190mm;
+                height: auto;
+                max-height: 277mm;
+                padding: 10mm !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            
+            .print-document .print-section {
+                page-break-inside: avoid !important;
+            }
+            
+            @page {
+                size: A4;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 알리고 SMS 설정 -->
+        <div class="aligo-setting" id="aligoSetting">
+            <div style="display: flex; align-items: center;">
+                <h3>📱 알리고 SMS 설정 (서버 경유 방식)</h3>
+                <span class="status disconnected" id="aligoStatus">⚠️ 미연결</span>
+                <button class="aligo-toggle" onclick="toggleAligoForm()">설정 열기/닫기</button>
+            </div>
+            
+            <div class="aligo-form" id="aligoForm">
+                <div class="setting-row">
+                    <div class="setting-item">
+                        <label>알리고 아이디</label>
+                        <input type="text" id="aligoUserId" placeholder="알리고 로그인 아이디">
+                    </div>
+                    <div class="setting-item">
+                        <label>API Key</label>
+                        <input type="text" id="aligoApiKey" placeholder="발급받은 API Key">
+                    </div>
+                    <div class="setting-item">
+                        <label>발신번호 (인증된 번호)</label>
+                        <input type="text" id="aligoSender" value="010-6582-5930" placeholder="010-6582-5930">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="save-btn" onclick="saveAligoSettings()">💾 설정 저장</button>
+                    <span style="font-size: 12px; opacity: 0.8;">※ 설정은 이 브라우저에 저장됩니다 | ✅ CORS 문제 해결됨</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 사용 안내 -->
+        <div class="usage-notice">
+            <h3>✅ 사용 방법 (서버 경유 방식)</h3>
+            
+            <ol>
+                <li>알리고 설정 완료 (최초 1회)</li>
+                <li>정보 입력</li>
+                <li>문자발송 버튼 클릭</li>
+                <li><strong>자동으로 010-6582-5930에서 발송됩니다!</strong></li>
+            </ol>
+            
+            <div class="warning" style="background: #e8f5e9; border-color: #4caf50;">
+                ✅ 발신번호: 010-6582-5930 (직원 휴대폰과 무관하게 고정 발신)<br>
+                ✅ CORS 오류 해결됨 (Netlify Functions 서버 경유)
+            </div>
+        </div>
+        
+        <!-- Header -->
+        <div class="card">
+            <div class="header">
+                <div class="logo"></div>
+                <div class="header-text">
+                    <h1>상담신청서 자동생성</h1>
+                    <p>노동법률 다현 | 공인노무사 이근</p>
+                </div>
+            </div>
+            
+            <div class="toggle-container">
+                <button class="toggle-btn active" id="workerBtn" onclick="setFormType('worker')">
+                    👤 근로자
+                </button>
+                <button class="toggle-btn" id="businessBtn" onclick="setFormType('business')">
+                    🏢 사업장(사업주)
+                </button>
+            </div>
+        </div>
+
+        <!-- Basic Info -->
+        <div class="card">
+            <h3 class="section-title">기본 정보</h3>
+            <div class="form-grid-3">
+                <div class="form-group">
+                    <label>성명</label>
+                    <input type="text" id="name" placeholder="이름을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label>연락처</label>
+                    <div class="phone-input-wrapper">
+                        <span class="phone-prefix">010 -</span>
+                        <input type="tel" id="contact" placeholder="0000-0000" maxlength="9" oninput="formatPhoneNumber(this)">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>상담일자</label>
+                    <input type="date" id="consultDate">
+                </div>
+            </div>
+        </div>
+
+        <!-- Case Type -->
+        <div class="card">
+            <h3 class="section-title">사건구분</h3>
+            <div class="checkbox-grid">
+                <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                    <input type="checkbox" name="caseType" value="labor">
+                    <span>고용노동부 사건</span>
+                </label>
+                <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                    <input type="checkbox" name="caseType" value="committee">
+                    <span>노동위원회 사건</span>
+                </label>
+                <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                    <input type="checkbox" name="caseType" value="welfare">
+                    <span>근로복지공단 사건</span>
+                </label>
+                <label class="checkbox-item" style="display: flex; align-items: center; gap: 10px;" onclick="toggleOtherCheckbox(event, this)">
+                    <input type="checkbox" name="caseType" value="other" id="otherCaseCheckbox">
+                    <span>기타</span>
+                    <input type="text" id="otherCaseText" placeholder="내용 입력" style="flex:1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; display: none;">
+                </label>
+            </div>
+        </div>
+
+        <!-- Detail Case -->
+        <div class="card">
+            <h3 class="section-title">구체적인 사건의 분류</h3>
+            <div class="checkbox-grid" style="grid-template-columns: 1fr;">
+                <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                    <input type="checkbox" name="detailCase" value="dismissal">
+                    <span>해고, 정직 등 부당해고구제신청 사건</span>
+                </label>
+                <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                    <input type="checkbox" name="detailCase" value="wage">
+                    <span>임금체불, 근로기준법 위반 등 고용노동부 사건</span>
+                </label>
+                <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                    <input type="checkbox" name="detailCase" value="accident">
+                    <span>산업재해 등 근로복지공단 사건</span>
+                </label>
+                <label class="checkbox-item" style="display: flex; align-items: center; gap: 10px;" onclick="toggleOtherDetailCheckbox(event, this)">
+                    <input type="checkbox" name="detailCase" value="otherDetail" id="otherDetailCheckbox">
+                    <span>기타 사건</span>
+                    <input type="text" id="otherDetailText" placeholder="내용 입력" style="flex:1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; display: none;">
+                </label>
+            </div>
+        </div>
+
+        <!-- Consent -->
+        <div class="card">
+            <h3 class="section-title">동의사항</h3>
+            
+            <div class="consent-box">
+                <h4>📋 개인정보 수집·이용 동의 (개인정보보호법 제15조)</h4>
+                <p>○ 수집·이용 목적: 법률 상담 | 수집 항목: 성명, 소속, 직위(급), 전화번호, 핸드폰, 상담내용 | 보유기간: 1년</p>
+                <div class="radio-group">
+                    <label class="radio-item">
+                        <input type="radio" name="privacyConsent" value="agree" checked>
+                        <span>동의</span>
+                    </label>
+                    <label class="radio-item">
+                        <input type="radio" name="privacyConsent" value="disagree">
+                        <span>동의하지 않음</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="consent-box">
+                <h4>📋 개인정보 제3자 제공 동의 (개인정보보호법 제17조)</h4>
+                <p>○ 제공받는자: 노무사 | 제공 항목: 성명, 소속, 직위(급), 전화번호, 핸드폰, 상담내용 | 보유기간: 1년</p>
+                <div class="radio-group">
+                    <label class="radio-item">
+                        <input type="radio" name="thirdPartyConsent" value="agree" checked>
+                        <span>동의</span>
+                    </label>
+                    <label class="radio-item">
+                        <input type="radio" name="thirdPartyConsent" value="disagree">
+                        <span>동의하지 않음</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="consent-box">
+                <h4>🎙️ 녹음 관련 동의</h4>
+                <p>상담시, 녹음은 할 수 없습니다. 동의를 거부할 권리가 있으며, 거부 시 법률 상담 서비스 제공이 불가합니다.</p>
+                <div class="radio-group">
+                    <label class="radio-item">
+                        <input type="radio" name="recordingConsent" value="agree" checked>
+                        <span>동의</span>
+                    </label>
+                    <label class="radio-item">
+                        <input type="radio" name="recordingConsent" value="disagree">
+                        <span>동의하지 않음</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cost -->
+        <div class="card">
+            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
+                <h3 class="section-title" style="margin: 0;">상담비용</h3>
+                <div class="notice-box" style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 8px; padding: 10px 16px; font-size: 16px; color: #92400e;">
+                    ⚠️ <strong style="font-size: 16px;">주의</strong> - <strong style="color: #dc2626;">상담실 들어가기 직전에</strong> 상담시작시간을 선택하고 동의문자를 발송
+                </div>
+            </div>
+            
+            <div class="cost-header" style="display: flex; gap: 16px; align-items: stretch; flex-wrap: wrap;">
+                <div class="cost-info" id="costInfoBox" style="flex: 2; padding: 20px 24px;">
+                    <h4 id="baseCostTitle" style="font-size: 20px; margin-bottom: 6px; font-weight: 700;">기본(30분이내): 100,000원</h4>
+                    <p style="font-size: 16px; margin: 0;">▶ 초과시 10분당 2만원</p>
+                </div>
+                <label class="free-option-red" id="freeOptionRed" onclick="toggleFreeConsultationRed()" style="flex: 1; min-width: 180px; padding: 18px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; background: #fef9c3; border-color: #eab308;">
+                    <input type="checkbox" id="freeCheckboxRed" style="width: 24px; height: 24px;">
+                    <span style="font-size: 20px; font-weight: 700; color: #ca8a04;">🔴 무료 (산재상담)</span>
+                </label>
+            </div>
+            
+            <div class="time-input-section" id="timeInputSection" style="margin-top: 16px;">
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label>상담 시작 시간</label>
+                        <select id="startTime" onchange="onStartTimeChange()">
+                            <option value="">선택</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>상담 종료 시간</label>
+                        <select id="endTime" onchange="calculateTime()" disabled>
+                            <option value="">시작시간 먼저 선택</option>
+                        </select>
+                    </div>
+                    <div class="calculated-time" id="calculatedTimeBox">
+                        <div class="label">총 상담시간</div>
+                        <div class="value" id="calculatedTime">--분</div>
+                        <div class="sub" id="calculatedCostSub">시간을 입력하세요</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: stretch;">
+                <div class="total-cost" id="totalCostBox" style="flex: 1; min-width: 280px; padding: 24px;">
+                    <span style="font-size: 18px;" id="totalCostLabel">총 비용</span>
+                    <span class="amount" id="totalCost" style="font-size: 28px;">0원</span>
+                </div>
+                <div class="payment-method-box" style="flex: 0 0 auto; min-width: 200px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 12px;">
+                    <div style="font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 8px;">결제방법</div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                        <label class="payment-option" onclick="selectPayment('cash')" style="padding: 6px 10px;">
+                            <input type="radio" name="paymentMethod" value="cash">
+                            <span style="font-size: 12px;">현금</span>
+                        </label>
+                        <label class="payment-option" onclick="selectPayment('card')" style="padding: 6px 10px;">
+                            <input type="radio" name="paymentMethod" value="card">
+                            <span style="font-size: 12px;">카드</span>
+                        </label>
+                        <label class="payment-option" onclick="selectPayment('transfer')" style="padding: 6px 10px;">
+                            <input type="radio" name="paymentMethod" value="transfer">
+                            <span style="font-size: 12px;">이체</span>
+                        </label>
+                        <label class="payment-option" onclick="selectPayment('unpaid')" style="padding: 6px 10px; border-color: #f59e0b;">
+                            <input type="radio" name="paymentMethod" value="unpaid">
+                            <span style="font-size: 12px; color: #d97706;">미납</span>
+                        </label>
+                        <label class="payment-option" id="freePaymentOption" onclick="selectPayment('free')" style="padding: 6px 10px; border-color: #eab308; background: #fef9c3;">
+                            <input type="radio" name="paymentMethod" value="free" id="freePaymentRadio">
+                            <span style="font-size: 12px; color: #ca8a04; font-weight: 600;">무료</span>
+                        </label>
+                    </div>
+                    <div id="cashReceiptWarning" style="display: none; margin-top: 8px; padding: 6px 10px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; color: #dc2626; font-size: 11px; font-weight: 600;">
+                        ⚠️ 현금영수증을 발행하세요
+                    </div>
+                    <div id="unpaidReasonBox" style="display: none; margin-top: 8px;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span style="font-size: 11px; font-weight: 600; color: #d97706; white-space: nowrap;">사유:</span>
+                            <input type="text" id="unpaidReason" maxlength="15" placeholder="최대 15자" style="flex: 1; padding: 6px 10px; border: 2px solid #f59e0b; border-radius: 6px; font-size: 12px; background: #fffbeb;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-container">
+            <button class="btn btn-primary btn-half" onclick="generatePreview()">
+                📄 미리보기
+            </button>
+            <button class="btn btn-print" onclick="printDocument()">
+                📋 확인서 인쇄 / PDF 저장
+            </button>
+        </div>
+        <div class="btn-container" style="margin-top: 12px;">
+            <button class="btn btn-aligo" onclick="sendConsentSMS()" id="btnConsentSMS" style="font-size: 22px; padding: 20px;">
+                📱 상담동의 문자발송
+            </button>
+        </div>
+        <div class="btn-container" style="margin-top: 12px;">
+            <button class="btn btn-aligo-complete" onclick="sendCompleteSMS()" id="btnCompleteSMS" style="font-size: 22px; padding: 20px;">
+                💰 상담료 정산 문자발송
+            </button>
+        </div>
+
+        <!-- Preview -->
+        <div class="card hidden" id="previewCard">
+            <h3 class="section-title">문서 미리보기</h3>
+            <div class="preview-box" id="previewContent"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>노동법률 다현 | 강원특별자치도 강릉시 교동광장로 90, FCC빌딩 2층</p>
+            <p>☎ 033-645-5930 | 대표 공인노무사 이 근</p>
+        </div>
+    </div>
+    
+    <!-- SMS 발송 상태 표시 -->
+    <div class="sms-overlay" id="smsOverlay"></div>
+    <div class="sms-status" id="smsStatus">
+        <div class="spinner" id="smsSpinner"></div>
+        <div class="success-icon" id="smsSuccess" style="display:none;">✅</div>
+        <div class="error-icon" id="smsError" style="display:none;">❌</div>
+        <p id="smsMessage">문자 발송 중...</p>
+    </div>
+    
+    <!-- 인쇄용 문서 -->
+    <div class="print-document" id="printDocument">
+        <!-- 동적으로 생성됨 -->
+    </div>
+
+    <script>
+        // ========================================
+        // API 엔드포인트 설정
+        // Netlify에 배포 후 이 URL을 실제 URL로 변경하세요
+        // ========================================
+        const API_ENDPOINT = '/.netlify/functions/send-sms';
+        
+        // State
+        let formType = 'worker';
+        let isFreeConsultation = false;
+        let freeConsultationType = null;
+        let calculatedMinutes = 0;
+        let calculatedCost = 0;
+        let paymentMethod = null;
+
+        // 알리고 설정
+        let aligoSettings = {
+            userId: '',
+            apiKey: '',
+            sender: '010-6582-5930'
+        };
+
+        // 알리고 설정 폼 토글
+        function toggleAligoForm() {
+            const form = document.getElementById('aligoForm');
+            form.classList.toggle('show');
+        }
+
+        // 알리고 설정 저장
+        function saveAligoSettings() {
+            aligoSettings.userId = document.getElementById('aligoUserId').value.trim();
+            aligoSettings.apiKey = document.getElementById('aligoApiKey').value.trim();
+            aligoSettings.sender = document.getElementById('aligoSender').value.trim() || '010-6582-5930';
+            
+            localStorage.setItem('aligoSettings', JSON.stringify(aligoSettings));
+            
+            updateAligoStatus();
+            alert('✅ 알리고 설정이 저장되었습니다.');
+        }
+
+        // 알리고 설정 불러오기
+        function loadAligoSettings() {
+            const saved = localStorage.getItem('aligoSettings');
+            if (saved) {
+                aligoSettings = JSON.parse(saved);
+                document.getElementById('aligoUserId').value = aligoSettings.userId || '';
+                document.getElementById('aligoApiKey').value = aligoSettings.apiKey || '';
+                document.getElementById('aligoSender').value = aligoSettings.sender || '010-6582-5930';
+            }
+            updateAligoStatus();
+        }
+
+        // 알리고 상태 업데이트
+        function updateAligoStatus() {
+            const status = document.getElementById('aligoStatus');
+            if (aligoSettings.userId && aligoSettings.apiKey) {
+                status.className = 'status connected';
+                status.innerHTML = '✅ 연결됨';
+            } else {
+                status.className = 'status disconnected';
+                status.innerHTML = '⚠️ 미연결';
+            }
+        }
+
+        // SMS 상태 표시
+        function showSmsStatus(type, message) {
+            const overlay = document.getElementById('smsOverlay');
+            const status = document.getElementById('smsStatus');
+            const spinner = document.getElementById('smsSpinner');
+            const success = document.getElementById('smsSuccess');
+            const error = document.getElementById('smsError');
+            const msg = document.getElementById('smsMessage');
+            
+            overlay.classList.add('show');
+            status.classList.add('show');
+            
+            spinner.style.display = 'none';
+            success.style.display = 'none';
+            error.style.display = 'none';
+            
+            if (type === 'loading') {
+                spinner.style.display = 'block';
+            } else if (type === 'success') {
+                success.style.display = 'block';
+            } else if (type === 'error') {
+                error.style.display = 'block';
+            }
+            
+            msg.innerHTML = message;
+        }
+
+        // SMS 상태 숨기기
+        function hideSmsStatus() {
+            document.getElementById('smsOverlay').classList.remove('show');
+            document.getElementById('smsStatus').classList.remove('show');
+        }
+
+        // 결제방법 선택
+        function selectPayment(method) {
+            paymentMethod = method;
+            
+            document.querySelectorAll('.payment-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            event.currentTarget.classList.add('selected');
+            
+            const warning = document.getElementById('cashReceiptWarning');
+            const unpaidBox = document.getElementById('unpaidReasonBox');
+            
+            if (method === 'cash' || method === 'transfer') {
+                warning.style.display = 'block';
+                unpaidBox.style.display = 'none';
+            } else if (method === 'unpaid') {
+                warning.style.display = 'none';
+                unpaidBox.style.display = 'block';
+            } else if (method === 'free') {
+                warning.style.display = 'none';
+                unpaidBox.style.display = 'none';
+                if (!document.getElementById('freeCheckboxRed').checked) {
+                    toggleFreeConsultationRed();
+                }
+            } else {
+                warning.style.display = 'none';
+                unpaidBox.style.display = 'none';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAligoSettings();
+            updateCostDisplay();
+            
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            document.getElementById('consultDate').value = `${year}-${month}-${day}`;
+            
+            initStartTimeOptions();
+        });
+
+        // 시작 시간 옵션 초기화
+        function initStartTimeOptions() {
+            const startTimeSelect = document.getElementById('startTime');
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMin = now.getMinutes();
+            
+            const currentTotalMin = currentHour * 60 + currentMin;
+            
+            startTimeSelect.innerHTML = '<option value="">선택</option>';
+            
+            const offsets = [0, 2];
+            
+            offsets.forEach(offset => {
+                const totalMin = currentTotalMin + offset;
+                if (totalMin <= 23 * 60 + 59) {
+                    const hour = Math.floor(totalMin / 60);
+                    const min = totalMin % 60;
+                    const timeStr = String(hour).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+                    
+                    const option = document.createElement('option');
+                    option.value = timeStr;
+                    option.textContent = offset === 0 ? `현재시간 (${timeStr})` : `+${offset}분 (${timeStr})`;
+                    startTimeSelect.appendChild(option);
+                }
+            });
+            
+            if (startTimeSelect.options.length <= 1) {
+                startTimeSelect.innerHTML = '<option value="">오늘 상담 가능 시간 없음</option>';
+            }
+        }
+
+        // 전화번호 포맷팅
+        function formatPhoneNumber(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            
+            if (value.length > 8) {
+                value = value.substring(0, 8);
+            }
+            
+            if (value.length > 4) {
+                value = value.substring(0, 4) + '-' + value.substring(4);
+            }
+            
+            input.value = value;
+        }
+
+        // 시작 시간 변경 시 종료 시간 옵션 업데이트
+        function onStartTimeChange() {
+            const startTime = document.getElementById('startTime').value;
+            const endTimeSelect = document.getElementById('endTime');
+            
+            endTimeSelect.innerHTML = '';
+            
+            if (!startTime) {
+                endTimeSelect.innerHTML = '<option value="">시작시간 먼저 선택</option>';
+                endTimeSelect.disabled = true;
+                calculateTime();
+                return;
+            }
+            
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMin = now.getMinutes();
+            const currentTotalMin = currentHour * 60 + currentMin;
+            
+            endTimeSelect.innerHTML = '<option value="">선택</option>';
+            
+            const offsets = [0, -2];
+            
+            offsets.forEach(offset => {
+                const totalMin = currentTotalMin + offset;
+                if (totalMin > 0) {
+                    const hour = Math.floor(totalMin / 60);
+                    const min = totalMin % 60;
+                    const timeStr = String(hour).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+                    
+                    const option = document.createElement('option');
+                    option.value = timeStr;
+                    option.textContent = offset === 0 ? `현재시간 (${timeStr})` : `${offset}분 (${timeStr})`;
+                    endTimeSelect.appendChild(option);
+                }
+            });
+            
+            endTimeSelect.disabled = false;
+            calculateTime();
+        }
+
+        function setFormType(type) {
+            formType = type;
+            document.getElementById('workerBtn').classList.toggle('active', type === 'worker');
+            document.getElementById('businessBtn').classList.toggle('active', type === 'business');
+            
+            const baseCost = type === 'worker' ? '100,000원' : '150,000원';
+            document.getElementById('baseCostTitle').textContent = `기본(30분이내): ${baseCost}`;
+            
+            calculateTime();
+        }
+
+        function toggleFreeConsultationRed() {
+            const checkboxRed = document.getElementById('freeCheckboxRed');
+            checkboxRed.checked = !checkboxRed.checked;
+            
+            isFreeConsultation = checkboxRed.checked;
+            freeConsultationType = checkboxRed.checked ? 'accident' : null;
+            
+            const freeOptionRed = document.getElementById('freeOptionRed');
+            const costInfoBox = document.getElementById('costInfoBox');
+            const totalCostBox = document.getElementById('totalCostBox');
+            
+            freeOptionRed.classList.toggle('selected', checkboxRed.checked);
+            
+            if (checkboxRed.checked) {
+                costInfoBox.style.opacity = '0.5';
+                totalCostBox.classList.add('free');
+                document.getElementById('totalCostLabel').textContent = '총비용';
+                document.getElementById('totalCost').textContent = '산재사건 상담';
+                document.getElementById('calculatedCostSub').textContent = '무료상담';
+                calculatedCost = 0;
+                
+                document.getElementById('freePaymentRadio').checked = true;
+                document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+                document.getElementById('freePaymentOption').classList.add('selected');
+                paymentMethod = 'free';
+                document.getElementById('cashReceiptWarning').style.display = 'none';
+                document.getElementById('unpaidReasonBox').style.display = 'none';
+            } else {
+                costInfoBox.style.opacity = '1';
+                totalCostBox.classList.remove('free');
+                document.getElementById('totalCostLabel').textContent = '총 비용';
+                
+                document.getElementById('freePaymentRadio').checked = false;
+                document.getElementById('freePaymentOption').classList.remove('selected');
+                paymentMethod = null;
+                
+                calculateTime();
+            }
+        }
+
+        function calculateTime() {
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            
+            if (!startTime || !endTime) {
+                document.getElementById('calculatedTime').textContent = '--분';
+                if (!isFreeConsultation) {
+                    document.getElementById('calculatedCostSub').textContent = '시간을 입력하세요';
+                    document.getElementById('totalCost').textContent = '0원';
+                }
+                calculatedMinutes = 0;
+                calculatedCost = 0;
+                return;
+            }
+            
+            const start = new Date(`2000-01-01T${startTime}`);
+            let end = new Date(`2000-01-01T${endTime}`);
+            
+            if (end <= start) {
+                end = new Date(`2000-01-02T${endTime}`);
+            }
+            
+            const diffMs = end - start;
+            const diffMinutes = Math.round(diffMs / 60000);
+            calculatedMinutes = diffMinutes;
+            
+            const hours = Math.floor(diffMinutes / 60);
+            const mins = diffMinutes % 60;
+            let timeText = '';
+            if (hours > 0) {
+                timeText = `${hours}시간 ${mins}분`;
+            } else {
+                timeText = `${diffMinutes}분`;
+            }
+            document.getElementById('calculatedTime').textContent = timeText;
+            
+            if (isFreeConsultation) {
+                calculatedCost = 0;
+                document.getElementById('calculatedCostSub').textContent = '무료상담';
+                document.getElementById('totalCost').textContent = '무료 (산재사건상담)';
+            } else {
+                const baseCost = formType === 'worker' ? 100000 : 150000;
+                
+                if (diffMinutes <= 30) {
+                    calculatedCost = baseCost;
+                } else {
+                    const extraMinutes = diffMinutes - 30;
+                    const extraUnits = Math.ceil(extraMinutes / 10);
+                    calculatedCost = baseCost + (extraUnits * 20000);
+                }
+                
+                document.getElementById('calculatedCostSub').textContent = `${formType === 'worker' ? '근로자' : '사업장'} 요금 적용`;
+                document.getElementById('totalCost').textContent = calculatedCost.toLocaleString() + '원';
+            }
+        }
+
+        function updateCostDisplay() {
+            calculateTime();
+        }
+
+        function toggleCheckbox(element) {
+            element.classList.toggle('checked', element.querySelector('input').checked);
+        }
+
+        function toggleOtherCheckbox(event, element) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            const textInput = document.getElementById('otherCaseText');
+            
+            if (event.target.type === 'text') {
+                return;
+            }
+            
+            checkbox.checked = !checkbox.checked;
+            element.classList.toggle('checked', checkbox.checked);
+            
+            if (checkbox.checked) {
+                textInput.style.display = 'block';
+                textInput.focus();
+            } else {
+                textInput.style.display = 'none';
+                textInput.value = '';
+            }
+        }
+
+        function toggleOtherDetailCheckbox(event, element) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            const textInput = document.getElementById('otherDetailText');
+            
+            if (event.target.type === 'text') {
+                return;
+            }
+            
+            checkbox.checked = !checkbox.checked;
+            element.classList.toggle('checked', checkbox.checked);
+            
+            if (checkbox.checked) {
+                textInput.style.display = 'block';
+                textInput.focus();
+            } else {
+                textInput.style.display = 'none';
+                textInput.value = '';
+            }
+        }
+
+        function getFormData() {
+            const caseTypes = Array.from(document.querySelectorAll('input[name="caseType"]:checked')).map(cb => cb.value);
+            const detailCases = Array.from(document.querySelectorAll('input[name="detailCase"]:checked')).map(cb => cb.value);
+            const otherCaseText = document.getElementById('otherCaseText').value || '';
+            const otherDetailText = document.getElementById('otherDetailText').value || '';
+            
+            const contactInput = document.getElementById('contact').value;
+            const fullContact = contactInput ? '010-' + contactInput : '';
+            
+            return {
+                formType,
+                name: document.getElementById('name').value,
+                contact: fullContact,
+                consultDate: document.getElementById('consultDate').value,
+                caseTypes,
+                detailCases,
+                otherCaseText,
+                otherDetailText,
+                privacyConsent: document.querySelector('input[name="privacyConsent"]:checked')?.value === 'agree',
+                thirdPartyConsent: document.querySelector('input[name="thirdPartyConsent"]:checked')?.value === 'agree',
+                recordingConsent: document.querySelector('input[name="recordingConsent"]:checked')?.value === 'agree',
+                startTime: document.getElementById('startTime').value,
+                endTime: document.getElementById('endTime').value,
+                calculatedMinutes,
+                calculatedCost,
+                isFreeConsultation,
+                freeConsultationType,
+                paymentMethod,
+                unpaidReason: document.getElementById('unpaidReason')?.value || ''
+            };
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '20__년 __월 __일';
+            const d = new Date(dateStr);
+            return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+        }
+
+        function formatTime(minutes) {
+            if (!minutes || minutes <= 0) return '--분';
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            if (hours > 0) {
+                return `${hours}시간 ${mins}분`;
+            }
+            return `${minutes}분`;
+        }
+
+        function generatePreview() {
+            const data = getFormData();
+            const title = data.formType === 'worker' ? '상담 신청서 - 근로자' : '상담 신청서 - 사업장(사업주)';
+            const baseCost = data.formType === 'worker' ? '100,000원' : '150,000원';
+            
+            const caseTypeLabels = {
+                labor: '고용노동부 사건',
+                committee: '노동위원회 사건',
+                welfare: '근로복지공단 사건',
+                other: '기타'
+            };
+            
+            const detailCaseLabels = {
+                dismissal: '해고, 정직 등 부당해고구제신청 사건',
+                wage: '임금체불, 근로기준법 위반 등 고용노동부 사건',
+                accident: '산업재해 등 근로복지공단 사건',
+                otherDetail: '기타 사건'
+            };
+
+            const costDisplay = data.isFreeConsultation ? '무료' : data.calculatedCost.toLocaleString() + '원';
+
+            const content = `
+${title}
+
+═══════════════════════════════════════════════════════════
+
+■ 기본 정보
+
+  성    명: ${data.name || '_______________'}
+  연 락 처: ${data.contact || '_______________'}
+  상담일자: ${formatDate(data.consultDate)}
+
+═══════════════════════════════════════════════════════════
+
+■ 사건구분 (해당사항 √체크)
+
+  ${Object.entries(caseTypeLabels).map(([key, label]) => 
+    `${data.caseTypes.includes(key) ? '☑' : '☐'} ${label}`
+  ).join('\n  ')}
+
+═══════════════════════════════════════════════════════════
+
+■ 구체적인 사건의 분류 (해당사항 √체크)
+
+  ${Object.entries(detailCaseLabels).map(([key, label]) => 
+    `${data.detailCases.includes(key) ? '☑' : '☐'} ${label}`
+  ).join('\n  ')}
+
+═══════════════════════════════════════════════════════════
+
+■ 개인정보 수집·이용 동의
+  ${data.privacyConsent ? '☑ 동의  ☐ 동의하지 않음' : '☐ 동의  ☑ 동의하지 않음'}
+
+■ 개인정보 제3자 제공 동의
+  ${data.thirdPartyConsent ? '☑ 동의  ☐ 동의하지 않음' : '☐ 동의  ☑ 동의하지 않음'}
+
+■ 녹음 관련 동의
+  ${data.recordingConsent ? '☑ 동의  ☐ 동의하지 않음' : '☐ 동의  ☑ 동의하지 않음'}
+
+═══════════════════════════════════════════════════════════
+
+■ 상담비용
+
+  ${data.isFreeConsultation ? '★ 무료' : `기본(30분이내): ${baseCost} | 초과시 10분당 2만원`}
+
+  상담 시작: ${data.startTime || '__:__'}
+  상담 종료: ${data.endTime || '__:__'}
+  총 상담시간: ${formatTime(data.calculatedMinutes)}
+  
+  ────────────────────────────────────────
+  비      용: ${costDisplay}
+  ────────────────────────────────────────
+
+═══════════════════════════════════════════════════════════
+
+  ${formatDate(data.consultDate)}
+
+  신청인:                          (자필서명)
+
+═══════════════════════════════════════════════════════════
+
+  노동법률 다현
+  강원특별자치도 강릉시 교동광장로 90, FCC빌딩 2층
+  대표 공인노무사 이 근
+  고용노동부장관 제 1653 호
+  ☎ 033-645-5930
+`;
+
+            document.getElementById('previewContent').textContent = content;
+            document.getElementById('previewCard').classList.remove('hidden');
+        }
+
+        function printDocument() {
+            const data = getFormData();
+            const title = data.formType === 'worker' ? '상담 신청서 - 근로자' : '상담 신청서 - 사업장(사업주)';
+            const baseCost = data.formType === 'worker' ? '100,000원' : '150,000원';
+            
+            const caseTypeLabels = {
+                labor: '고용노동부 사건',
+                committee: '노동위원회 사건',
+                welfare: '근로복지공단 사건',
+                other: '기타'
+            };
+            
+            const detailCaseLabels = {
+                dismissal: '해고, 정직 등 부당해고구제신청 사건',
+                wage: '임금체불, 근로기준법 위반 등 고용노동부 사건',
+                accident: '산업재해 등 근로복지공단 사건',
+                otherDetail: '기타 사건'
+            };
+
+            const costDisplay = data.isFreeConsultation ? '무료' : data.calculatedCost.toLocaleString() + '원';
+            
+            const otherText = data.otherCaseText ? ` (${data.otherCaseText})` : '';
+            const otherDetailText = data.otherDetailText ? ` (${data.otherDetailText})` : '';
+
+            const printContent = `
+                <div class="print-header">
+                    <div class="print-title">${title}</div>
+                </div>
+                
+                <div class="print-section">
+                    <div class="print-section-title">■ 기본 정보</div>
+                    <div style="display: flex; gap: 30px; font-size: 12pt;">
+                        <div><span style="font-weight:600;">성명:</span> ${data.name || '___________'}</div>
+                        <div><span style="font-weight:600;">연락처:</span> ${data.contact || '010-____-____'}</div>
+                        <div><span style="font-weight:600;">상담일자:</span> ${formatDate(data.consultDate)}</div>
+                    </div>
+                </div>
+                
+                <div class="print-section">
+                    <div class="print-section-title">■ 사건구분</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px; font-size: 12pt;">
+                        ${Object.entries(caseTypeLabels).map(([key, label]) => 
+                            `<span>${data.caseTypes.includes(key) ? '☑' : '☐'} ${label}${key === 'other' && data.caseTypes.includes('other') ? otherText : ''}</span>`
+                        ).join('')}
+                    </div>
+                </div>
+                
+                <div class="print-section">
+                    <div class="print-section-title">■ 구체적인 사건의 분류</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12pt;">
+                        ${Object.entries(detailCaseLabels).map(([key, label]) => 
+                            `<div>${data.detailCases.includes(key) ? '☑' : '☐'} ${label}${key === 'otherDetail' && data.detailCases.includes('otherDetail') ? otherDetailText : ''}</div>`
+                        ).join('')}
+                    </div>
+                </div>
+                
+                <div class="print-section">
+                    <div class="print-section-title">■ 개인정보 수집·이용 (개인정보보호법 제15조)</div>
+                    <div class="consent-detail">○ 수집·이용 목적: 법률 상담 / 수집 항목: 성명, 연락처, 상담내용 / 보유기간: 1년</div>
+                    <div class="consent-detail">○ 동의를 거부할 권리가 있으며, 거부 시 법률 상담 서비스 제공이 불가합니다.</div>
+                    <div class="consent-check">${data.privacyConsent ? '☑ 동의  ☐ 동의하지 않음' : '☐ 동의  ☑ 동의하지 않음'}</div>
+                </div>
+                
+                <div class="print-section">
+                    <div class="print-section-title">■ 개인정보 제3자 제공 (개인정보보호법 제17조)</div>
+                    <div class="consent-detail">○ 제공받는자: 노무사 / 목적: 법률 상담 / 제공항목: 성명, 연락처, 상담내용 / 보유기간: 1년</div>
+                    <div class="consent-detail">○ 동의를 거부할 권리가 있으며, 거부 시 법률 상담 서비스 제공이 불가합니다.</div>
+                    <div class="consent-check">${data.thirdPartyConsent ? '☑ 동의  ☐ 동의하지 않음' : '☐ 동의  ☑ 동의하지 않음'}</div>
+                </div>
+                
+                <div class="print-section">
+                    <div class="print-section-title">■ 녹음 관련 동의</div>
+                    <div class="consent-detail">○ 상담시 녹음은 할 수 없습니다. 동의를 거부할 권리가 있으며, 거부 시 서비스 제공이 불가합니다.</div>
+                    <div class="consent-check">${data.recordingConsent ? '☑ 동의  ☐ 동의하지 않음' : '☐ 동의  ☑ 동의하지 않음'}</div>
+                </div>
+                
+                <div class="print-section">
+                    <div class="print-section-title">■ 상담비용</div>
+                    <div style="margin-bottom: 8px;">
+                        ${data.isFreeConsultation 
+                            ? '<strong>★ 무료</strong>'
+                            : `기본(30분이내): ${baseCost} / 초과시 10분당 2만원`}
+                    </div>
+                    <table class="print-table" style="margin: 12px 0;">
+                        <tr>
+                            <th style="width:25%; padding: 12px 10px;">상담 시작</th>
+                            <th style="width:25%; padding: 12px 10px;">상담 종료</th>
+                            <th style="width:25%; padding: 12px 10px;">총 상담시간</th>
+                            <th style="width:25%; padding: 12px 10px;">비용</th>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px 10px; font-size: 12pt;">${data.startTime || '__:__'}</td>
+                            <td style="padding: 12px 10px; font-size: 12pt;">${data.endTime || '__:__'}</td>
+                            <td style="padding: 12px 10px; font-size: 12pt;"><strong>${formatTime(data.calculatedMinutes)}</strong></td>
+                            <td style="padding: 12px 10px; font-size: 12pt;"><strong>${costDisplay}</strong></td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="print-signature" style="margin-top: 60px; line-height: 3;">
+                    <p style="font-size: 14pt;">${formatDate(data.consultDate)}</p>
+                    <p style="font-size: 14pt;">신청인: _________________________ (자필서명)</p>
+                    <p style="font-size: 14pt;"><strong>확인자 : 노동법률 다현 (인)</strong></p>
+                </div>
+                
+                <div class="print-footer" style="margin-top: 60px;">
+                    <div style="font-size: 10pt;">
+                        강원특별자치도 강릉시 교동광장로 90, FCC빌딩 2층 | 대표 공인노무사 이 근 | ☎ 033-645-5930
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('printDocument').innerHTML = printContent;
+            window.print();
+        }
+
+        // ========================================
+        // 서버 경유 SMS 발송 함수
+        // ========================================
+        
+        async function sendSMSViaServer(receiver, message) {
+            // 알리고 설정 확인
+            if (!aligoSettings.userId || !aligoSettings.apiKey) {
+                alert('❌ 알리고 설정을 먼저 완료해주세요.\n\n상단의 "알리고 SMS 설정"에서 아이디와 API Key를 입력하세요.');
+                toggleAligoForm();
+                return { success: false, error: '알리고 설정 필요' };
+            }
+            
+            try {
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        userId: aligoSettings.userId,
+                        apiKey: aligoSettings.apiKey,
+                        sender: aligoSettings.sender,
+                        receiver: receiver,
+                        message: message,
+                        title: '[노동법률 다현]'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.result_code === '1') {
+                    return { success: true, data: result };
+                } else {
+                    return { success: false, error: result.message || '발송 실패' };
+                }
+                
+            } catch (error) {
+                console.error('SMS 발송 오류:', error);
+                return { success: false, error: error.message };
+            }
+        }
+
+        // 상담동의 문자 발송
+        async function sendConsentSMS() {
+            const data = getFormData();
+            
+            if (data.endTime) {
+                alert('상담이 이미 종료되었습니다.\n\n아래 "상담료 정산 문자발송" 버튼을 클릭하세요.');
+                return;
+            }
+            
+            if (!data.contact) {
+                alert('연락처를 입력해주세요.');
+                document.getElementById('contact').focus();
+                return;
+            }
+            
+            if (!data.name) {
+                alert('성명을 입력해주세요.');
+                document.getElementById('name').focus();
+                return;
+            }
+            
+            const phoneNumber = '010' + data.contact.replace(/[^0-9]/g, '').replace(/^010/, '');
+            const dateStr = data.consultDate ? formatDate(data.consultDate) : '오늘';
+            const startTimeStr = data.startTime || '예정';
+            
+            let costInfo = '';
+            if (data.isFreeConsultation) {
+                costInfo = '무료 (산재사건상담)';
+            } else {
+                const baseCost = data.formType === 'worker' ? '10만원' : '15만원';
+                costInfo = `기본 ${baseCost}(30분), 초과 10분당 2만원`;
+            }
+            
+            const message = `[노동법률 다현]
+
+${data.name}님, 상담 동의가 완료되었습니다.
+
+▶ 상담일시: ${dateStr} ${startTimeStr}
+▶ 상담비용: ${costInfo}
+▶ 동의사항: 개인정보 수집·이용, 제3자 제공, 녹음금지 동의 완료
+
+감사합니다.
+
+▶ 추가상담/사건의뢰: 033-645-5930
+
+※ 010-6582-5930은 의뢰인 전용번호입니다.
+  급한 통화: 033-654-5930
+  (회의 중 연결 어려울 수 있음)`;
+
+            showSmsStatus('loading', '문자 발송 중...');
+            
+            const result = await sendSMSViaServer(phoneNumber, message);
+            
+            if (result.success) {
+                showSmsStatus('success', `✅ 상담동의 문자 발송 완료!<br><br>수신: ${phoneNumber}<br>발신: ${aligoSettings.sender}`);
+                setTimeout(hideSmsStatus, 3000);
+            } else {
+                showSmsStatus('error', `❌ 발송 실패<br><br>${result.error}`);
+                setTimeout(hideSmsStatus, 4000);
+            }
+        }
+
+        // 상담료 정산 문자 발송
+        async function sendCompleteSMS() {
+            const data = getFormData();
+            
+            if (!data.contact) {
+                alert('연락처를 입력해주세요.');
+                document.getElementById('contact').focus();
+                return;
+            }
+            
+            if (!data.name) {
+                alert('성명을 입력해주세요.');
+                document.getElementById('name').focus();
+                return;
+            }
+            
+            if (!data.startTime || !data.endTime) {
+                alert('상담 시작/종료 시간을 입력해주세요.');
+                return;
+            }
+            
+            const phoneNumber = '010' + data.contact.replace(/[^0-9]/g, '').replace(/^010/, '');
+            const dateStr = data.consultDate ? formatDate(data.consultDate) : '오늘';
+            const timeStr = formatTime(data.calculatedMinutes);
+            
+            let costDisplay = '';
+            if (data.isFreeConsultation) {
+                costDisplay = '무료 (산재사건상담)';
+            } else {
+                costDisplay = data.calculatedCost.toLocaleString() + '원';
+            }
+            
+            let thankMessage = '이용해 주셔서 감사합니다.';
+            if (data.isFreeConsultation) {
+                thankMessage = '산재사건 상담에 감사드립니다.';
+            }
+            
+            const message = `[노동법률 다현]
+
+${data.name}님, 상담이 완료되었습니다.
+
+▶ 상담일자: ${dateStr}
+▶ 상담시간: ${data.startTime} ~ ${data.endTime} (${timeStr})
+▶ 상담료: ${costDisplay}
+
+${thankMessage}
+
+▶ 추가상담/사건의뢰: 033-645-5930
+📍 강릉시 교동광장로 90, FCC빌딩 2층
+
+※ 010-6582-5930은 의뢰인 전용번호입니다.
+  급한 통화: 033-654-5930
+  (회의 중 연결 어려울 수 있음)`;
+
+            showSmsStatus('loading', '문자 발송 중...');
+            
+            const result = await sendSMSViaServer(phoneNumber, message);
+            
+            if (result.success) {
+                showSmsStatus('success', `✅ 상담료정산 문자 발송 완료!<br><br>수신: ${phoneNumber}<br>발신: ${aligoSettings.sender}`);
+                setTimeout(hideSmsStatus, 3000);
+            } else {
+                showSmsStatus('error', `❌ 발송 실패<br><br>${result.error}`);
+                setTimeout(hideSmsStatus, 4000);
+            }
+        }
+    </script>
+</body>
+</html>
